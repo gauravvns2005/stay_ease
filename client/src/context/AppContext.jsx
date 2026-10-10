@@ -1,6 +1,7 @@
-import { createContext, useState, useEffect } from "react";
+import { createContext, useState, useEffect, useCallback } from "react";
 import API from "../services/api";
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const AppContext = createContext();
 
 const AppProvider = ({ children }) => {
@@ -11,30 +12,32 @@ const AppProvider = ({ children }) => {
 
   // Restore user from token on app start
   useEffect(() => {
+    let isMounted = true;
     const restoreUser = async () => {
       if (token) {
         try {
           const res = await API.get("/auth/profile");
-          setUser(res.data);
+          if (isMounted) setUser(res.data);
         } catch {
           localStorage.removeItem("token");
-          setToken("");
+          if (isMounted) setToken("");
         }
       }
-      setLoading(false);
+      if (isMounted) setLoading(false);
     };
     restoreUser();
-  }, []);
+    return () => { isMounted = false; };
+  }, [token]);
 
   // Fetch hotels
-  const fetchHotels = async () => {
+  const fetchHotels = useCallback(async () => {
     try {
       const res = await API.get("/hotels");
       setHotels(res.data);
     } catch (error) {
       console.log(error);
     }
-  };
+  }, []);
 
   // Login
   const loginUser = async (data) => {
@@ -62,8 +65,9 @@ const AppProvider = ({ children }) => {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchHotels();
-  }, []);
+  }, [fetchHotels]);
 
   return (
     <AppContext.Provider

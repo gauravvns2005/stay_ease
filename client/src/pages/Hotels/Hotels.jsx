@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
 import { FaSearch, FaHotel, FaStar, FaSlidersH, FaTimes, FaArrowLeft, FaArrowRight } from "react-icons/fa";
 import API from "../../services/api";
@@ -20,7 +20,7 @@ function Hotels() {
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [sortBy, setSortBy] = useState("price");
 
-  const fetchHotels = async () => {
+  const fetchHotels = useCallback(async () => {
     setLoading(true);
 
     try {
@@ -43,14 +43,14 @@ function Hotels() {
     } catch {
       setHotels([]);
       setTotalHotels(0);
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
-  };
+  }, [city, minPrice, maxPrice, minRating, page, sortBy]);
 
   useEffect(() => {
     fetchHotels();
-  }, [page, sortBy]);
+  }, [fetchHotels]);
 
   const handleFilter = () => {
     setPage(1);
@@ -65,8 +65,6 @@ function Hotels() {
     setMinRating("");
     setSortBy("price");
     setPage(1);
-
-    setTimeout(fetchHotels, 50);
   };
 
   const getActiveFiltersCount = () => {
@@ -93,30 +91,17 @@ function Hotels() {
         {/* Header Section */}
         <div className="hotels-header">
           <div className="header-left">
-            <h1 className="section-heading">All Hotels</h1>
+            <h2 className="section-heading">All Hotels</h2>
             <p className="section-subheading">{totalHotels} properties found</p>
           </div>
           
           <div className="header-right">
-            {/* <div className="sort-container">
-              <label>Sort by:</label>
-              <select 
-                value={sortBy} 
-                onChange={(e) => setSortBy(e.target.value)}
-                className="sort-select"
-              >
-                <option value="price">Price: Low to High</option>
-                <option value="-price">Price: High to Low</option>
-                <option value="-rating">Rating: High to Low</option>
-                <option value="name">Name: A to Z</option>
-              </select>
-            </div> */}
-            
             <button 
               className="mobile-filter-toggle"
               onClick={() => setMobileFiltersOpen(true)}
+              aria-label="Open search filters"
             >
-              <FaSlidersH />
+              <FaSlidersH aria-hidden="true" />
               Filters {getActiveFiltersCount() > 0 && `(${getActiveFiltersCount()})`}
             </button>
           </div>
@@ -124,10 +109,10 @@ function Hotels() {
 
         <div className="hotels-layout">
           {/* Desktop Filter Sidebar */}
-          <aside className={`filter-sidebar ${mobileFiltersOpen ? 'mobile-open' : ''}`}>
+          <aside className={`filter-sidebar ${mobileFiltersOpen ? 'mobile-open' : ''}`} aria-label="Filters">
             <div className="filter-header-mobile">
               <h3>Filters</h3>
-              <button onClick={() => setMobileFiltersOpen(false)}>
+              <button onClick={() => setMobileFiltersOpen(false)} aria-label="Close filters">
                 <FaTimes />
               </button>
             </div>
@@ -135,16 +120,19 @@ function Hotels() {
             <div className="filter-card">
               <div className="filter-section">
                 <h3 className="filter-title">
-                  <FaSearch />
+                  <FaSearch aria-hidden="true" />
                   Search Location
                 </h3>
 
                 <div className="form-group">
+                  <label htmlFor="hotels-city-input" className="sr-only">City name</label>
                   <input
+                    id="hotels-city-input"
                     className="form-control"
                     placeholder="Enter city name..."
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
+                    aria-label="Filter hotels by city"
                   />
                 </div>
               </div>
@@ -154,24 +142,28 @@ function Hotels() {
                 
                 <div className="price-range">
                   <div className="form-group">
-                    <label>Min Price (₹)</label>
+                    <label htmlFor="hotels-min-price">Min Price (₹)</label>
                     <input
+                      id="hotels-min-price"
                       className="form-control"
                       type="number"
                       placeholder="Min"
                       value={minPrice}
                       onChange={(e) => setMinPrice(e.target.value)}
+                      aria-label="Minimum price in rupees"
                     />
                   </div>
 
                   <div className="form-group">
-                    <label>Max Price (₹)</label>
+                    <label htmlFor="hotels-max-price">Max Price (₹)</label>
                     <input
+                      id="hotels-max-price"
                       className="form-control"
                       type="number"
                       placeholder="Max"
                       value={maxPrice}
                       onChange={(e) => setMaxPrice(e.target.value)}
+                      aria-label="Maximum price in rupees"
                     />
                   </div>
                 </div>
@@ -186,8 +178,10 @@ function Hotels() {
                       key={rating}
                       className={`rating-filter-btn ${minRating === String(rating) ? 'active' : ''}`}
                       onClick={() => setMinRating(minRating === String(rating) ? "" : String(rating))}
+                      aria-label={`Filter by ${rating} stars and above`}
+                      aria-pressed={minRating === String(rating)}
                     >
-                      <FaStar />
+                      <FaStar aria-hidden="true" />
                       {rating}+ Stars
                     </button>
                   ))}
@@ -195,11 +189,11 @@ function Hotels() {
               </div>
 
               <div className="filter-actions">
-                <button className="apply-btn" onClick={handleFilter}>
+                <button className="apply-btn" onClick={handleFilter} aria-label="Apply hotel search filters">
                   Apply Filters
                 </button>
 
-                <button className="clear-btn" onClick={clearFilters}>
+                <button className="clear-btn" onClick={clearFilters} aria-label="Reset all search filters">
                   Clear All
                 </button>
               </div>
@@ -223,9 +217,6 @@ function Hotels() {
                 <FaHotel className="empty-icon" />
                 <h3>No hotels found</h3>
                 <p>We couldn't find any properties matching your criteria</p>
-                {/* <button className="clear-btn primary" onClick={clearFilters}>
-                  Clear All Filters
-                </button> */}
               </div>
             ) : (
               <>
@@ -236,13 +227,14 @@ function Hotels() {
                 </div>
 
                 {totalPages > 1 && (
-                  <div className="pagination">
+                  <div className="pagination" role="navigation" aria-label="Pagination">
                     <button
                       className="page-btn"
                       disabled={page === 1}
                       onClick={() => setPage((p) => p - 1)}
+                      aria-label="Go to previous page"
                     >
-                      <FaArrowLeft />
+                      <FaArrowLeft aria-hidden="true" />
                       Previous
                     </button>
 
@@ -259,6 +251,8 @@ function Hotels() {
                               key={pageNum}
                               className={`page-number ${pageNum === page ? 'active' : ''}`}
                               onClick={() => setPage(pageNum)}
+                              aria-label={`Go to page ${pageNum}`}
+                              aria-current={pageNum === page ? "page" : undefined}
                             >
                               {pageNum}
                             </button>
@@ -277,9 +271,10 @@ function Hotels() {
                       className="page-btn"
                       disabled={page === totalPages}
                       onClick={() => setPage((p) => p + 1)}
+                      aria-label="Go to next page"
                     >
                       Next
-                      <FaArrowRight />
+                      <FaArrowRight aria-hidden="true" />
                     </button>
                   </div>
                 )}

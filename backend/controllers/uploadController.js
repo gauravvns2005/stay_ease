@@ -10,7 +10,14 @@ export const uploadImage = async (req, res) => {
     const streamUpload = (fileBuffer) => {
       return new Promise((resolve, reject) => {
         const stream = cloudinary.uploader.upload_stream(
-          { folder: "hotel-booking" },
+          {
+            folder: "hotel-booking",
+            transformation: [
+              { width: 1600, height: 1200, crop: "limit" },
+              { quality: "auto" },
+              { fetch_format: "auto" },
+            ],
+          },
           (error, result) => {
             if (result) resolve(result);
             else reject(error);

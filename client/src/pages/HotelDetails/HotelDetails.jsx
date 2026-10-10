@@ -19,10 +19,10 @@ import {
 
 import API from "../../services/api";
 import { AppContext } from "../../context/AppContext";
+import { getOptimizedImageUrl, FALLBACK_HOTEL_IMG, FALLBACK_ROOM_IMG } from "../../utils/imageUtils";
 import "./HotelDetails.css";
 
-const FALLBACK_IMG =
-  "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800";
+const FALLBACK_IMG = FALLBACK_HOTEL_IMG;
 
 function HotelDetails() {
   const { id } = useParams();
@@ -139,8 +139,11 @@ function HotelDetails() {
             <div className="gallery-section">
               <div className="main-image-container">
                 <img
-                  src={images[activeImg]}
-                  alt={hotel.name}
+                  src={getOptimizedImageUrl(images[activeImg], 1200)}
+                  alt={`Main view of ${hotel.name}`}
+                  decoding="async"
+                  width="800"
+                  height="450"
                 />
 
                 <button
@@ -148,22 +151,30 @@ function HotelDetails() {
                   className={`wishlist-btn ${
                     wishlistAdded ? "active" : ""
                   }`}
+                  aria-label={wishlistAdded ? "Remove from wishlist" : "Add to wishlist"}
                 >
-                  {wishlistAdded ? <FaHeart /> : <FaRegHeart />}
+                  {wishlistAdded ? <FaHeart aria-hidden="true" /> : <FaRegHeart aria-hidden="true" />}
                 </button>
               </div>
 
-              <div className="thumbnail-strip">
+              <div className="thumbnail-strip" role="group" aria-label="Hotel photo gallery">
                 {images.map((img, i) => (
-                  <img
+                  <button
                     key={i}
-                    src={img}
-                    className={
-                      activeImg === i ? "active" : ""
-                    }
+                    type="button"
+                    className={`thumbnail-btn ${activeImg === i ? "active" : ""}`}
                     onClick={() => setActiveImg(i)}
-                    alt=""
-                  />
+                    aria-label={`View photo ${i + 1} of ${images.length}`}
+                  >
+                    <img
+                      src={getOptimizedImageUrl(img, 150)}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      width="80"
+                      height="60"
+                    />
+                  </button>
                 ))}
               </div>
             </div>
@@ -180,7 +191,7 @@ function HotelDetails() {
               <div className="amenities-grid">
                 {amenities.map((a, i) => (
                   <div key={i} className="amenity-item">
-                    <a.icon />
+                    <a.icon aria-hidden="true" />
                     <span>{a.name}</span>
                   </div>
                 ))}
@@ -202,11 +213,12 @@ function HotelDetails() {
                     >
                       <div className="room-card-left">
                         <img
-                          src={
-                            room.images?.[0] ||
-                            FALLBACK_IMG
-                          }
-                          alt=""
+                          src={getOptimizedImageUrl(room.images?.[0] || FALLBACK_ROOM_IMG, 400)}
+                          alt={`Room ${room.roomType}`}
+                          loading="lazy"
+                          decoding="async"
+                          width="240"
+                          height="180"
                         />
                       </div>
 
@@ -215,24 +227,24 @@ function HotelDetails() {
 
                         <div className="room-features">
                           <span>
-                            <FaUserFriends />{" "}
+                            <FaUserFriends aria-hidden="true" />{" "}
                             {room.maxGuests} Guests
                           </span>
                           <span>
-                            <FaBed />{" "}
+                            <FaBed aria-hidden="true" />{" "}
                             {room.totalRooms} Rooms
                           </span>
                         </div>
 
                         <ul>
                           <li>
-                            <FaCheckCircle /> AC
+                            <FaCheckCircle aria-hidden="true" /> AC
                           </li>
                           <li>
-                            <FaCheckCircle /> Bathroom
+                            <FaCheckCircle aria-hidden="true" /> Bathroom
                           </li>
                           <li>
-                            <FaCheckCircle /> TV
+                            <FaCheckCircle aria-hidden="true" /> TV
                           </li>
                         </ul>
                       </div>
@@ -248,6 +260,7 @@ function HotelDetails() {
                           onClick={() =>
                             handleBooking(room)
                           }
+                          aria-label={`Book ${room.roomType} room`}
                         >
                           Book Now
                         </button>
@@ -277,36 +290,42 @@ function HotelDetails() {
                   const res = await API.get(`/reviews/${id}`);
                   setReviews(res.data);
                 }}>
+                  <label htmlFor="review-rating" className="sr-only">Rating</label>
                   <select
+                    id="review-rating"
                     value={rating}
                     onChange={(e) =>
                       setRating(e.target.value)
                     }
+                    aria-label="Rating score"
                   >
                     {[5, 4, 3, 2, 1].map((n) => (
-                      <option key={n}>
+                      <option key={n} value={n}>
                         {n} Star
                       </option>
                     ))}
                   </select>
 
+                  <label htmlFor="review-comment" className="sr-only">Write your review</label>
                   <textarea
+                    id="review-comment"
                     value={comment}
                     onChange={(e) =>
                       setComment(e.target.value)
                     }
                     placeholder="Write review..."
+                    aria-label="Write review text"
                   />
 
-                  <button type="submit">
+                  <button type="submit" aria-label="Submit your review">
                     Submit
                   </button>
                 </form>
               )}
 
               {reviews.map((r) => (
-                <div key={r._id}>
-                  <h4>{r.user?.name || "User"}</h4>
+                <div key={r._id} className="review-item">
+                  <h3>{r.user?.name || "User"}</h3>
                   {renderStars(r.rating)}
                   <p>{r.comment}</p>
                 </div>

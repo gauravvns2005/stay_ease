@@ -148,11 +148,12 @@ function Register() {
 
             <form onSubmit={submit} className="register-form">
               <div className="form-group">
-                <label>
-                  <FaUser />
+                <label htmlFor="register-name">
+                  <FaUser aria-hidden="true" />
                   Full Name
                 </label>
                 <input
+                  id="register-name"
                   type="text"
                   className="form-input"
                   placeholder="Enter your full name"
@@ -163,11 +164,12 @@ function Register() {
               </div>
 
               <div className="form-group">
-                <label>
-                  <FaEnvelope />
+                <label htmlFor="register-email">
+                  <FaEnvelope aria-hidden="true" />
                   Email Address
                 </label>
                 <input
+                  id="register-email"
                   type="email"
                   className="form-input"
                   placeholder="you@example.com"
@@ -178,11 +180,12 @@ function Register() {
               </div>
 
               <div className="form-group">
-                <label>
-                  <FaPhone />
+                <label htmlFor="register-phone">
+                  <FaPhone aria-hidden="true" />
                   Phone Number
                 </label>
                 <input
+                  id="register-phone"
                   type="tel"
                   className="form-input"
                   placeholder="9876543210"
@@ -193,12 +196,13 @@ function Register() {
               </div>
 
               <div className="form-group">
-                <label>
-                  <FaLock />
+                <label htmlFor="register-password">
+                  <FaLock aria-hidden="true" />
                   Password
                 </label>
                 <div className="password-input-wrapper">
                   <input
+                    id="register-password"
                     type={showPassword ? "text" : "password"}
                     className="form-input"
                     placeholder="Min. 6 characters"
@@ -210,6 +214,7 @@ function Register() {
                     type="button"
                     className="password-toggle"
                     onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
                   >
                     {showPassword ? "Hide" : "Show"}
                   </button>
@@ -225,8 +230,9 @@ function Register() {
               </div>
 
               <div className="form-group checkbox-group">
-                <label className="checkbox-label">
+                <label htmlFor="register-agree-terms" className="checkbox-label">
                   <input
+                    id="register-agree-terms"
                     type="checkbox"
                     checked={agreeTerms}
                     onChange={(e) => setAgreeTerms(e.target.checked)}

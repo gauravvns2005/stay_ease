@@ -65,28 +65,45 @@ function Home() {
             Discover premium hotels across India with comfort, trust and luxury.
           </p>
 
-          <div className="hero-search-modern">
+          <form
+            className="hero-search-modern"
+            role="search"
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSearch();
+            }}
+          >
             <div className="field">
-              <span>City</span>
+              <label htmlFor="home-search-city">City</label>
               <input
+                id="home-search-city"
                 placeholder="Enter city"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
+                aria-label="City destination"
               />
             </div>
 
             <div className="field">
-              <span>Check In</span>
-              <input type="date" />
+              <label htmlFor="home-checkin-date">Check In</label>
+              <input
+                id="home-checkin-date"
+                type="date"
+                aria-label="Check-in date"
+              />
             </div>
 
             <div className="field">
-              <span>Check Out</span>
-              <input type="date" />
+              <label htmlFor="home-checkout-date">Check Out</label>
+              <input
+                id="home-checkout-date"
+                type="date"
+                aria-label="Check-out date"
+              />
             </div>
 
-            <button onClick={handleSearch}>Search</button>
-          </div>
+            <button type="submit" aria-label="Search hotels">Search</button>
+          </form>
         </div>
 
         {/* RIGHT IMAGE */}
@@ -94,28 +111,28 @@ function Home() {
       </section>
 
       {/* STATS */}
-      <section className="stats-section">
+      <section className="stats-section" aria-label="Company Statistics">
         <div className="stats-grid">
           <div className="stat-card">
-            <h3>500+</h3>
+            <span className="stat-number">500+</span>
             <p>Hotels Listed</p>
           </div>
 
           <div className="stat-card">
-            <h3>10K+</h3>
+            <span className="stat-number">10K+</span>
             <p>Happy Guests</p>
           </div>
 
           <div className="stat-card">
-            <h3>100+</h3>
+            <span className="stat-number">100+</span>
             <p>Cities Covered</p>
           </div>
         </div>
       </section>
 
       {/* HOTELS */}
-      <section className="featured-section">
-        <h2 className="section-title">Featured Hotels</h2>
+      <section className="featured-section" aria-labelledby="featured-hotels-heading">
+        <h2 id="featured-hotels-heading" className="section-title">Featured Hotels</h2>
 
         {hotels.length === 0 ? (
           <p className="no-data">No Hotels Available</p>
@@ -129,8 +146,8 @@ function Home() {
       </section>
 
       {/* AMENITIES */}
-      <section className="amenities-section">
-        <h2 className="section-title">Amenities</h2>
+      <section className="amenities-section" aria-labelledby="amenities-heading">
+        <h2 id="amenities-heading" className="section-title">Amenities</h2>
 
         <div className="amenities-grid">
           {AMENITIES.map((a) => (

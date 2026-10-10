@@ -1,11 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useLocation } from "react-router-dom";
 import { FaMapMarkerAlt, FaClipboardList, FaCheckCircle } from "react-icons/fa";
 import API from "../../services/api";
+import { getOptimizedImageUrl, FALLBACK_HOTEL_IMG } from "../../utils/imageUtils";
 import "./Dashboard.css";
-
-const FALLBACK_IMG =
-  "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=400";
 
 function Dashboard() {
   const [bookings, setBookings] = useState([]);
@@ -13,22 +11,23 @@ function Dashboard() {
   const location = useLocation();
   const [successMsg, setSuccessMsg] = useState("");
 
+  const fetchBookings = useCallback(async () => {
+    try {
+      const res = await API.get("/bookings/my");
+      setBookings(res.data);
+    } catch (err) {
+      console.error("Failed to fetch bookings:", err);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     if (location.state?.paymentSuccess) {
       setSuccessMsg("Payment successful! Your booking is confirmed.");
     }
-
     fetchBookings();
-  }, []);
-
-  const fetchBookings = async () => {
-    try {
-      const res = await API.get("/bookings/my");
-      setBookings(res.data);
-    } catch {}
-
-    setLoading(false);
-  };
+  }, [location.state?.paymentSuccess, fetchBookings]);
 
   const cancelBooking = async (id) => {
     if (!window.confirm("Cancel this booking?")) return;
@@ -36,7 +35,9 @@ function Dashboard() {
     try {
       await API.put(`/bookings/${id}/cancel`);
       fetchBookings();
-    } catch {}
+    } catch (err) {
+      console.error("Failed to cancel booking:", err);
+    }
   };
 
   const getStatusBadge = (status, payStatus) => {
@@ -50,7 +51,7 @@ function Dashboard() {
   };
 
   if (loading)
-    return <div className="loading-screen">Loading your bookings...</div>;
+    return <div className="loading-screen" role="status">Loading your bookings...</div>;
 
   return (
     <div className="dashboard-page page-wrapper">
@@ -60,19 +61,16 @@ function Dashboard() {
         <p className="section-subheading">Manage all your hotel reservations</p>
 
         {successMsg && (
-          <div className="success-box">
-            <FaCheckCircle />
-
+          <div className="success-box" role="status">
+            <FaCheckCircle aria-hidden="true" />
             {successMsg}
           </div>
         )}
 
         {bookings.length === 0 ? (
           <div className="no-bookings">
-            <FaClipboardList className="empty-icon" />
-
-            <h3>No bookings yet</h3>
-
+            <FaClipboardList className="empty-icon" aria-hidden="true" />
+            <h2>No bookings yet</h2>
             <p>Start exploring hotels and make your first booking</p>
           </div>
         ) : (
@@ -81,11 +79,15 @@ function Dashboard() {
               <div key={b._id} className="booking-item">
                 <div className="booking-img-wrap">
                   <img
-                    src={b.hotel?.images?.[0] || FALLBACK_IMG}
-                    alt={b.hotel?.name}
+                    src={getOptimizedImageUrl(b.hotel?.images?.[0] || FALLBACK_HOTEL_IMG, 400)}
+                    alt={b.hotel?.name || "Hotel"}
                     className="booking-img"
+                    loading="lazy"
+                    decoding="async"
+                    width="200"
+                    height="150"
                     onError={(e) => {
-                      e.target.src = FALLBACK_IMG;
+                      e.target.src = FALLBACK_HOTEL_IMG;
                     }}
                   />
                 </div>
@@ -93,10 +95,10 @@ function Dashboard() {
                 <div className="booking-content">
                   <div className="booking-top">
                     <div>
-                      <h3 className="booking-hotel">{b.hotel?.name}</h3>
+                      <h2 className="booking-hotel">{b.hotel?.name}</h2>
 
                       <p className="booking-location">
-                        <FaMapMarkerAlt /> {b.hotel?.city}
+                        <FaMapMarkerAlt aria-hidden="true" /> {b.hotel?.city}
                       </p>
                     </div>
 
@@ -134,6 +136,7 @@ function Dashboard() {
                       <button
                         className="cancel-btn"
                         onClick={() => cancelBooking(b._id)}
+                        aria-label={`Cancel booking for ${b.hotel?.name}`}
                       >
                         Cancel Booking
                       </button>

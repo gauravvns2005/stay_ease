@@ -1,31 +1,38 @@
 import { Link } from "react-router-dom";
 import { FaMapMarkerAlt, FaStar, FaArrowRight } from "react-icons/fa";
+import { getOptimizedImageUrl, FALLBACK_HOTEL_IMG } from "../../utils/imageUtils";
 import "./HotelCard.css";
-
-const FALLBACK_IMG =
-  "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&auto=format&fit=crop";
 
 function HotelCard({ hotel }) {
   if (!hotel) return null;
 
-  const img =
-    hotel.images && hotel.images.length > 0 ? hotel.images[0] : FALLBACK_IMG;
+  const rawImg =
+    hotel.images && hotel.images.length > 0 ? hotel.images[0] : FALLBACK_HOTEL_IMG;
+  const optimizedImg = getOptimizedImageUrl(rawImg, 600);
 
   return (
-    <Link to={`/hotel/${hotel._id}`} className="hotel-card">
+    <Link
+      to={`/hotel/${hotel._id}`}
+      className="hotel-card"
+      aria-label={`View details for ${hotel.name} in ${hotel.city}`}
+    >
       <div className="hotel-card-img-wrap">
         <img
-          src={img}
-          alt={hotel.name}
+          src={optimizedImg}
+          alt={`${hotel.name} hotel in ${hotel.city}`}
           className="hotel-card-img"
+          loading="lazy"
+          decoding="async"
+          width="400"
+          height="200"
           onError={(e) => {
-            e.target.src = FALLBACK_IMG;
+            e.target.src = FALLBACK_HOTEL_IMG;
           }}
         />
 
         {hotel.rating > 0 && (
-          <div className="hotel-card-rating">
-            <FaStar /> {Number(hotel.rating).toFixed(1)}
+          <div className="hotel-card-rating" aria-label={`Rating: ${Number(hotel.rating).toFixed(1)} out of 5 stars`}>
+            <FaStar aria-hidden="true" /> {Number(hotel.rating).toFixed(1)}
           </div>
         )}
       </div>
@@ -34,11 +41,11 @@ function HotelCard({ hotel }) {
         <h3 className="hotel-card-name">{hotel.name}</h3>
 
         <p className="hotel-card-location">
-          <FaMapMarkerAlt /> {hotel.city}, {hotel.state}
+          <FaMapMarkerAlt aria-hidden="true" /> {hotel.city}, {hotel.state}
         </p>
 
         {hotel.amenities && hotel.amenities.length > 0 && (
-          <div className="hotel-card-amenities">
+          <div className="hotel-card-amenities" aria-label="Hotel amenities">
             {hotel.amenities.slice(0, 3).map((a, i) => (
               <span key={i} className="amenity-pill">
                 {a}
@@ -56,7 +63,7 @@ function HotelCard({ hotel }) {
             <span className="price-label">/ night</span>
           </div>
 
-          <span className="hotel-card-btn">
+          <span className="hotel-card-btn" aria-hidden="true">
             View Details <FaArrowRight />
           </span>
         </div>

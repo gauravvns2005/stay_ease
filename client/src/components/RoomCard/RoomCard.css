@@ -106,7 +106,7 @@ margin-top:6px;
 
 font-size:13px;
 
-color:#777;
+color:#4b5563;
 
 margin-left:4px;
 
@@ -116,6 +116,10 @@ margin-left:4px;
 /* BUTTON */
 
 .room-btn{
+
+display:inline-block;
+text-align:center;
+width:fit-content;
 
 margin-top:10px;
 
@@ -128,6 +132,7 @@ border:1px solid #000;
 padding:10px 16px;
 
 font-size:14px;
+font-weight:600;
 
 cursor:pointer;
 

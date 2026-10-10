@@ -75,7 +75,7 @@ function Navbar() {
                 <FaUser />
               </div>
 
-              <button className="logout-btn" onClick={handleLogout}>
+              <button className="logout-btn" onClick={handleLogout} aria-label="Log out">
                 Logout
               </button>
             </>
@@ -84,8 +84,13 @@ function Navbar() {
 
         {/* MOBILE ICON */}
 
-        <button className="hamburger" onClick={() => setMenuOpen(!menuOpen)}>
-          {menuOpen ? <FaTimes/> : <HiMenu />}
+        <button
+          className="hamburger"
+          onClick={() => setMenuOpen(!menuOpen)}
+          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={menuOpen}
+        >
+          {menuOpen ? <FaTimes /> : <HiMenu />}
         </button>
       </div>
 
@@ -174,7 +179,7 @@ function Navbar() {
 
     {/* ONLY WHEN LOGGED IN (LAST POSITION) */}
     {user && (
-      <button className="mobile-logout" onClick={handleLogout}>
+      <button className="mobile-logout" onClick={handleLogout} aria-label="Log out">
         Logout
       </button>
     )}

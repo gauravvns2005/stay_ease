@@ -140,11 +140,12 @@ function Contact() {
             <form onSubmit={handleSubmit} className="contact-form">
               <div className="form-row">
                 <div className="form-group">
-                  <label>
-                    <FaUser />
+                  <label htmlFor="contact-name">
+                    <FaUser aria-hidden="true" />
                     Full Name
                   </label>
                   <input
+                    id="contact-name"
                     type="text"
                     name="name"
                     value={formData.name}
@@ -154,11 +155,12 @@ function Contact() {
                   />
                 </div>
                 <div className="form-group">
-                  <label>
-                    <FaEnvelope />
+                  <label htmlFor="contact-email">
+                    <FaEnvelope aria-hidden="true" />
                     Email Address
                   </label>
                   <input
+                    id="contact-email"
                     type="email"
                     name="email"
                     value={formData.email}
@@ -170,11 +172,12 @@ function Contact() {
               </div>
 
               <div className="form-group">
-                <label>
-                  <FaCommentAlt />
+                <label htmlFor="contact-subject">
+                  <FaCommentAlt aria-hidden="true" />
                   Subject
                 </label>
                 <input
+                  id="contact-subject"
                   type="text"
                   name="subject"
                   value={formData.subject}
@@ -185,8 +188,9 @@ function Contact() {
               </div>
 
               <div className="form-group">
-                <label>Message</label>
+                <label htmlFor="contact-message">Message</label>
                 <textarea
+                  id="contact-message"
                   name="message"
                   value={formData.message}
                   onChange={handleChange}

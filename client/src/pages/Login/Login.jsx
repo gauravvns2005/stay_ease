@@ -125,11 +125,12 @@ function Login() {
 
             <form onSubmit={submit} className="login-form">
               <div className="form-group">
-                <label>
-                  <FaEnvelope />
+                <label htmlFor="login-email">
+                  <FaEnvelope aria-hidden="true" />
                   Email Address
                 </label>
                 <input
+                  id="login-email"
                   type="email"
                   className="form-input"
                   placeholder="you@example.com"
@@ -140,12 +141,13 @@ function Login() {
               </div>
 
               <div className="form-group">
-                <label>
-                  <FaLock />
+                <label htmlFor="login-password">
+                  <FaLock aria-hidden="true" />
                   Password
                 </label>
                 <div className="password-input-wrapper">
                   <input
+                    id="login-password"
                     type={showPassword ? "text" : "password"}
                     className="form-input"
                     placeholder="Enter your password"
@@ -157,15 +159,17 @@ function Login() {
                     type="button"
                     className="password-toggle"
                     onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
                   >
-                    {showPassword ? <FaEyeSlash /> : <FaEye />}
+                    {showPassword ? <FaEyeSlash aria-hidden="true" /> : <FaEye aria-hidden="true" />}
                   </button>
                 </div>
               </div>
 
               <div className="form-options">
-                <label className="checkbox-label">
+                <label htmlFor="login-remember-me" className="checkbox-label">
                   <input
+                    id="login-remember-me"
                     type="checkbox"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}

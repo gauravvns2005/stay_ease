@@ -2,10 +2,61 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href='./public/hotel.png' />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    <!-- Primary Meta Tags -->
     <title>StayEase - Find & Book the Best Hotels Online</title>
-    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <meta name="title" content="StayEase - Find & Book the Best Hotels Online" />
+    <meta
+      name="description"
+      content="StayEase is India's leading hotel booking platform. Find and book luxury hotels, resort stays, and budget rooms across top Indian cities with best price guarantee."
+    />
+    <meta name="keywords" content="hotel booking, luxury hotels, stayease, resort booking, vacation stays India, budget hotels" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#2563eb" />
+    <link rel="canonical" href="https://hotel-booking-mu-ten.vercel.app/" />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://hotel-booking-mu-ten.vercel.app/" />
+    <meta property="og:title" content="StayEase - Find & Book the Best Hotels Online" />
+    <meta
+      property="og:description"
+      content="Discover luxury hotels, boutique stays, and budget rooms across top Indian destinations with best price guarantee."
+    />
+    <meta property="og:image" content="https://hotel-booking-mu-ten.vercel.app/hotel.png" />
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://hotel-booking-mu-ten.vercel.app/" />
+    <meta property="twitter:title" content="StayEase - Find & Book the Best Hotels Online" />
+    <meta
+      property="twitter:description"
+      content="Discover luxury hotels, boutique stays, and budget rooms across top Indian destinations with best price guarantee."
+    />
+    <meta property="twitter:image" content="https://hotel-booking-mu-ten.vercel.app/hotel.png" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/hotel.png" />
+    <link rel="apple-touch-icon" href="/hotel.png" />
+
+    <!-- Preload Critical LCP Hero Image -->
+    <link rel="preload" as="image" href="/hero1.webp" type="image/webp" fetchpriority="high" />
+
+    <!-- JSON-LD Structured Data for Search Engines -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "StayEase",
+        "url": "https://hotel-booking-mu-ten.vercel.app/",
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://hotel-booking-mu-ten.vercel.app/hotels?city={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
